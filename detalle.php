@@ -16,6 +16,9 @@ if (!$id) {
 }
 
 /* ── Consulta del registro ── */
+$r       = null;
+$dbError = null;
+
 try {
     $pdo  = getDB();
     $stmt = $pdo->prepare("
@@ -29,25 +32,26 @@ try {
             a.gral_descripcion_actividad AS desc_act_economica
         FROM [dbo].[formulario] f
         LEFT JOIN [dbo].[gral_vi_municipios_MH] m1
-               ON m1.gral_codigo_municipio = f.coddistrito
+               ON m1.gral_codigo_municipio = f.coddistrito  COLLATE DATABASE_DEFAULT
         LEFT JOIN [dbo].[gral_vi_municipios_MH] m2
-               ON m2.gral_codigo_municipio = f.coddistrito2
-        LEFT JOIN (SELECT DISTINCT CodDepto, gral_nombre_departamento FROM [dbo].[gral_vi_municipios_MH]) d1 
-               ON d1.CodDepto = m1.CodDepto COLLATE DATABASE_DEFAULT
+               ON m2.gral_codigo_municipio = f.coddistrito2 COLLATE DATABASE_DEFAULT
+        LEFT JOIN (SELECT DISTINCT CodDepto, gral_nombre_departamento FROM [dbo].[gral_vi_municipios_MH]) d1
+               ON d1.CodDepto = m1.CodDepto  COLLATE DATABASE_DEFAULT
         LEFT JOIN (SELECT DISTINCT CodDepto, gral_nombre_departamento FROM [dbo].[gral_vi_municipios_MH]) d2
-               ON d2.CodDepto = m2.CodDepto COLLATE DATABASE_DEFAULT
-        LEFT JOIN [dbo].[gral_profesiones_oficios]   p ON p.gral_codigo_profesion  = f.ocupacion COLLATE DATABASE_DEFAULT
+               ON d2.CodDepto = m2.CodDepto  COLLATE DATABASE_DEFAULT
+        LEFT JOIN [dbo].[gral_profesiones_oficios]   p ON p.gral_codigo_profesion  = f.ocupacion     COLLATE DATABASE_DEFAULT
         LEFT JOIN [dbo].[gral_actividades_economicas] a ON a.gral_codigo_actividad  = f.act_economica COLLATE DATABASE_DEFAULT
         WHERE f.id = :id
     ");
     $stmt->execute([':id' => $id]);
     $r = $stmt->fetch();
 } catch (PDOException $e) {
-    $r       = null;
+    // Guardar el error pero NO redirigir — mostrarlo en pantalla
     $dbError = $e->getMessage();
 }
 
-if (!$r) {
+// Solo redirigir si no hubo error de BD Y el registro no existe
+if ($dbError === null && !$r) {
     header('Location: listado.php');
     exit;
 }
@@ -72,8 +76,8 @@ function fecha(?string $v): string {
 
 $estadoFamiliarLabel = [1 => 'Soltero/a', 2 => 'Casado/a', 3 => 'Divorciado/a'];
 $estadoFamiliarColor = [1 => 'secondary', 2 => 'success', 3 => 'warning'];
-$ef  = (int)($r['estado_familiar'] ?? 0);
-$emp = (int)($r['empleado'] ?? -1);
+$ef  = $r ? (int)($r['estado_familiar'] ?? 0) : 0;
+$emp = $r ? (int)($r['empleado'] ?? -1)       : -1;
 
 $pageTitle  = 'Detalle del Registro #' . $id;
 $pageActive = 'listado';
@@ -83,6 +87,27 @@ $extraJs = ob_get_clean();
 
 require_once __DIR__ . '/includes/layout_header.php';
 ?>
+
+<?php if ($dbError): ?>
+<!-- ── Error de base de datos visible en pantalla ── -->
+<div class="alert alert-danger mt-3">
+    <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i>Error al consultar la base de datos</h5>
+    <p class="mb-0"><code><?= htmlspecialchars($dbError) ?></code></p>
+    <hr>
+    <a href="listado.php" class="btn btn-sm btn-outline-danger">
+        <i class="fas fa-arrow-left me-1"></i> Volver al Listado
+    </a>
+</div>
+<?php endif; ?>
+
+<?php if (!$dbError && !$r): ?>
+<div class="alert alert-warning mt-3">
+    <i class="fas fa-search me-2"></i>No se encontró el registro con ID <strong><?= $id ?></strong>.
+    <a href="listado.php" class="ms-3 btn btn-sm btn-outline-warning">Volver al Listado</a>
+</div>
+<?php endif; ?>
+
+<?php if ($r): ?>
 
 <!-- Breadcrumb -->
 <ol class="breadcrumb mb-4">
@@ -358,5 +383,7 @@ require_once __DIR__ . '/includes/layout_header.php';
         <i class="fas fa-arrow-left me-1"></i> Volver al Listado
     </a>
 </div>
+
+<?php endif; // if ($r) ?>
 
 <?php require_once __DIR__ . '/includes/layout_footer.php'; ?>
