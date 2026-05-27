@@ -1,0 +1,288 @@
+/* ═══════════════════════════════════════════════
+   assets/css/formulario.css
+   Estilo institucional refinado – azul/blanco
+═══════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700&display=swap');
+
+:root {
+    --primary:      #1a3a6e;
+    --primary-lt:   #2457a7;
+    --accent:       #e8a020;
+    --accent-lt:    #f5c842;
+    --danger:       #c0392b;
+    --success:      #1a7a4a;
+    --bg:           #f0f4fb;
+    --card-bg:      #ffffff;
+    --border:       #d0daf0;
+    --text:         #1c2535;
+    --muted:        #6b7a99;
+    --tab-active-bg:#1a3a6e;
+    --radius:       10px;
+    --shadow:       0 4px 24px rgba(26,58,110,.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: .95rem;
+    min-height: 100vh;
+}
+
+/* ── Header ── */
+.form-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-lt) 100%);
+    color: #fff;
+    padding: 2rem 2.5rem 1.6rem;
+    border-radius: var(--radius) var(--radius) 0 0;
+    position: relative;
+    overflow: hidden;
+}
+.form-header::before {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 220px; height: 220px;
+    background: rgba(255,255,255,.05);
+    border-radius: 50%;
+}
+.form-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -.3px;
+    margin: 0;
+}
+.form-header p {
+    font-size: .85rem;
+    opacity: .78;
+    margin: .3rem 0 0;
+}
+
+/* ── Nav Tabs ── */
+.nav-tabs {
+    border-bottom: 2px solid var(--border);
+    background: #e6ecf8;
+    padding: .5rem 1.5rem 0;
+    gap: .25rem;
+}
+.nav-tabs .nav-link {
+    font-weight: 500;
+    color: var(--muted);
+    border: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: .65rem 1.4rem;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .88rem;
+}
+.nav-tabs .nav-link:hover { color: var(--primary-lt); background: rgba(255,255,255,.6); }
+.nav-tabs .nav-link.active {
+    color: #fff;
+    background: var(--tab-active-bg);
+    font-weight: 600;
+}
+.nav-tabs .nav-link .badge-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    font-size: .7rem;
+    background: rgba(255,255,255,.2);
+    font-weight: 700;
+}
+.nav-tabs .nav-link.active .badge-tab { background: var(--accent); color: #000; }
+
+/* ── Card principal ── */
+.form-card {
+    background: var(--card-bg);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+/* ── Tab panes ── */
+.tab-content { padding: 2rem 2.5rem 2.5rem; }
+
+/* ── Section titles dentro del tab ── */
+.section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 2px solid var(--border);
+    padding-bottom: .5rem;
+    margin-bottom: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.section-title i { color: var(--accent); font-size: .9rem; }
+
+/* ── Labels & inputs ── */
+.form-label {
+    font-weight: 500;
+    font-size: .83rem;
+    color: var(--muted);
+    margin-bottom: .3rem;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+.form-control, .form-select {
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: .9rem;
+    padding: .52rem .85rem;
+    color: var(--text);
+    transition: border-color .18s, box-shadow .18s;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-lt);
+    box-shadow: 0 0 0 3px rgba(36,87,167,.13);
+    outline: none;
+}
+.form-control.is-invalid, .form-select.is-invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(192,57,43,.1);
+}
+.form-control[readonly] {
+    background: #f0f4fb;
+    cursor: default;
+}
+
+/* ── DUI Row ── */
+.dui-group { position: relative; }
+.btn-buscar-dui {
+    border-radius: 0 7px 7px 0;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: .52rem 1.1rem;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: background .2s;
+}
+.btn-buscar-dui:hover {background: var(--primary-lt); }
+
+/* ── Alert DUI resultado ── */
+#dui-resultado {
+    font-size: .85rem;
+    border-radius: 8px;
+    padding: .55rem 1rem;
+    display: none;
+}
+
+/* ── Secciones condicionales ── */
+.campo-condicional { transition: opacity .25s; }
+
+/* ── Radio/Check personalizados ── */
+.form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* ── Footer de botones ── */
+.form-footer {
+    background: #f0f4fb;
+    padding: 1.3rem 2.5rem;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.btn-nav-tab {
+    font-size: .87rem;
+    font-weight: 600;
+    padding: .55rem 1.4rem;
+    border-radius: 8px;
+    gap: .4rem;
+    display: inline-flex;
+    align-items: center;
+}
+.btn-submit-main {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: .65rem 2rem;
+    font-weight: 700;
+    border-radius: 8px;
+    font-size: .92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    transition: background .2s, transform .1s;
+}
+.btn-submit-main:hover { background: var(--accent-lt); transform: translateY(-1px); }
+.btn-submit-main:disabled { opacity: .6; transform: none; }
+
+/* ── Toast / Alertas globales ── */
+#toast-container {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    min-width: 320px;
+}
+.toast-msg {
+    border-radius: 10px;
+    padding: 1rem 1.3rem;
+    font-weight: 500;
+    font-size: .9rem;
+    box-shadow: 0 6px 24px rgba(0,0,0,.15);
+    animation: slideIn .3s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+}
+.toast-msg.success { background: #eafaf2; border-left: 5px solid var(--success); color: var(--success); }
+.toast-msg.error   { background: #fdf0ef; border-left: 5px solid var(--danger);  color: var(--danger); }
+.toast-msg i { font-size: 1.1rem; margin-top: .05rem; flex-shrink: 0; }
+.toast-msg .toast-body { flex: 1; }
+.toast-msg .toast-close {
+    cursor: pointer; font-size: 1.1rem; opacity: .5;
+    background: none; border: none; padding: 0; line-height: 1; color: inherit;
+}
+.toast-msg .toast-close:hover { opacity: 1; }
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Spinner overlay ── */
+#spinner-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(26,58,110,.18);
+    z-index: 8888;
+    align-items: center;
+    justify-content: center;
+}
+#spinner-overlay.active { display: flex; }
+.spinner-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 2rem 2.5rem;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,.2);
+}
+.spinner-box p { margin: .8rem 0 0; font-weight: 500; color: var(--primary); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .tab-content { padding: 1.5rem 1.2rem 2rem; }
+    .form-footer  { padding: 1rem 1.2rem; }
+    .form-header  { padding: 1.5rem 1.2rem 1.2rem; }
+    .nav-tabs     { padding: .4rem .5rem 0; }
+    .nav-tabs .nav-link { padding: .55rem .9rem; font-size: .8rem; }
+}
