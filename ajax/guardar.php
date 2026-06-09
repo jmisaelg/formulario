@@ -64,6 +64,9 @@ $familiar_cargo   = cleanTinyint($_POST['familar_en_cargopublico'] ?? '');
 $nom_cargo2       = clean($_POST['nom_cargo2']              ?? '', 100);
 $periodo2         = clean($_POST['periodo2']                ?? '', 50);
 
+$duiFrontal      = $_FILES['dui_frontal'] ?? null;
+$duiReverso      = $_FILES['dui_reverso'] ?? null;
+
 /* ─────────────────────────────────────────
    2. VALIDACIONES SERVIDOR
 ─────────────────────────────────────────── */
@@ -83,6 +86,50 @@ if ($estado_familiar == 2) {
     if (!$conyugue)              $errores[] = 'El nombre del cónyuge es obligatorio si es casado/a.';
 }
 if ($empleado === null)          $errores[] = 'Debe indicar si es empleado formal.';
+
+if ($duiFrontal) {
+    $error = null;
+    if (!isValidImageUpload($duiFrontal, $error)) {
+        $errores[] = 'Frente del DUI: ' . $error;
+    }
+}
+if ($duiReverso) {
+    $error = null;
+    if (!isValidImageUpload($duiReverso, $error)) {
+        $errores[] = 'Reverso del DUI: ' . $error;
+    }
+}
+
+if ($errores) {
+    echo json_encode(['ok' => false, 'mensaje' => 'Corrija los errores indicados.', 'errores' => $errores]);
+    exit;
+}
+
+$duiFilenameBase = sanitizeFileName(str_replace('-', '_', $dui));
+$uploadDir = __DIR__ . '/../uploads/dui';
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0755, true);
+}
+
+$savedFiles = [];
+if ($duiFrontal && $duiFrontal['error'] === UPLOAD_ERR_OK) {
+    $ext = getImageExtension($duiFrontal);
+    $dest = sprintf('%s/%s_frente.%s', $uploadDir, $duiFilenameBase, $ext);
+    if (!move_uploaded_file($duiFrontal['tmp_name'], $dest)) {
+        $errores[] = 'No se pudo guardar la imagen del frente del DUI.';
+    } else {
+        $savedFiles[] = $dest;
+    }
+}
+if ($duiReverso && $duiReverso['error'] === UPLOAD_ERR_OK) {
+    $ext = getImageExtension($duiReverso);
+    $dest = sprintf('%s/%s_reverso.%s', $uploadDir, $duiFilenameBase, $ext);
+    if (!move_uploaded_file($duiReverso['tmp_name'], $dest)) {
+        $errores[] = 'No se pudo guardar la imagen del reverso del DUI.';
+    } else {
+        $savedFiles[] = $dest;
+    }
+}
 
 if ($errores) {
     echo json_encode(['ok' => false, 'mensaje' => 'Corrija los errores indicados.', 'errores' => $errores]);

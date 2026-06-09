@@ -140,6 +140,7 @@ function toggleEmpleado(val) {
     } else if (val === '0') {
         secSi.style.display = 'none';
         secNo.style.display = '';
+        cargarDepartamentos('depto_negocio');
     } else {
         secSi.style.display = 'none';
         secNo.style.display = 'none';
@@ -164,7 +165,7 @@ function toggleFamiliarCargo(val) {
 /* ════════════════════════════════════
    VALIDACIÓN CLIENTE POR TAB
 ════════════════════════════════════ */
-function validarTab(tabId) {
+/* function validarTab(tabId) {
     const pane = document.querySelector(tabId);
     if (!pane) return true;
     let ok = true;
@@ -179,7 +180,32 @@ function validarTab(tabId) {
         }
     });
     return ok;
+} */
+
+    function validarTab(tabId) {
+    const pane = document.querySelector(tabId);
+    if (!pane) return true;
+
+    let ok = true;
+
+    pane.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type === 'hidden' || el.disabled) return;
+        if (el.closest('[style*="display: none"]')) return;
+
+        const needsValidation = el.required || el.type === 'email' || el.pattern;
+        if (!needsValidation) return;
+
+        if (!el.checkValidity()) {
+            el.classList.add('is-invalid');
+            ok = false;
+        } else {
+            el.classList.remove('is-invalid');
+        }
+    });
+
+    return ok;
 }
+
 
 /* ════════════════════════════════════
    ENVÍO DEL FORMULARIO
@@ -246,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ── Departamentos residencia y trabajo ── */
     cargarDepartamentos('depto_residencia');
     cargarDepartamentos('depto_trabajo');
+    cargarDepartamentos('depto_negocio');
 
     /* ── Cascada municipios residencia ── */
     document.getElementById('depto_residencia').addEventListener('change', function () {
@@ -255,6 +282,11 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ── Cascada municipios trabajo ── */
     document.getElementById('depto_trabajo').addEventListener('change', function () {
         cargarMunicipios(this.value, 'coddistrito2');
+    });
+
+    /* ── Cascada municipios negocio propio ── */
+    document.getElementById('depto_negocio').addEventListener('change', function () {
+        cargarMunicipios(this.value, 'coddistrito_neg');
     });
 
     /* ── Profesiones ── */

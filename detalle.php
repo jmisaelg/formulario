@@ -31,16 +31,14 @@ try {
             p.gral_descripcion_profesion AS desc_ocupacion,
             a.gral_descripcion_actividad AS desc_act_economica
         FROM [dbo].[formulario] f
-        LEFT JOIN [dbo].[gral_vi_municipios_MH] m1
-               ON m1.gral_codigo_municipio = f.coddistrito  COLLATE DATABASE_DEFAULT
-        LEFT JOIN [dbo].[gral_vi_municipios_MH] m2
-               ON m2.gral_codigo_municipio = f.coddistrito2 COLLATE DATABASE_DEFAULT
+        LEFT JOIN [dbo].[gral_vi_municipios_MH] m1 ON m1.gral_codigo_municipio = f.coddistrito  COLLATE DATABASE_DEFAULT
+        LEFT JOIN [dbo].[gral_vi_municipios_MH] m2 ON m2.gral_codigo_municipio = f.coddistrito2 COLLATE DATABASE_DEFAULT
         LEFT JOIN (SELECT DISTINCT CodDepto, gral_nombre_departamento FROM [dbo].[gral_vi_municipios_MH]) d1
-               ON d1.CodDepto = m1.CodDepto  COLLATE DATABASE_DEFAULT
+               ON d1.CodDepto = m1.CodDepto COLLATE DATABASE_DEFAULT
         LEFT JOIN (SELECT DISTINCT CodDepto, gral_nombre_departamento FROM [dbo].[gral_vi_municipios_MH]) d2
                ON d2.CodDepto = m2.CodDepto  COLLATE DATABASE_DEFAULT
-        LEFT JOIN [dbo].[gral_profesiones_oficios]   p ON p.gral_codigo_profesion  = f.ocupacion     COLLATE DATABASE_DEFAULT
-        LEFT JOIN [dbo].[gral_actividades_economicas] a ON a.gral_codigo_actividad  = f.act_economica COLLATE DATABASE_DEFAULT
+        LEFT JOIN [dbo].[gral_profesiones_oficios] p ON p.gral_codigo_profesion = f.ocupacion COLLATE DATABASE_DEFAULT
+        LEFT JOIN [dbo].[gral_actividades_economicas] a ON a.gral_codigo_actividad = f.act_economica COLLATE DATABASE_DEFAULT
         WHERE f.id = :id
     ");
     $stmt->execute([':id' => $id]);
