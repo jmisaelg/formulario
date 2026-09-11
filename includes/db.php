@@ -3,7 +3,6 @@
  * Conexión a SQL Server mediante PDO (sqlsrv driver)
  * Ajusta los parámetros según tu entorno.
  */
-
 define('DB_SERVER',   'ss-db02\SQLEXP2K22');       // nombre o IP del servidor SQL Server
 define('DB_NAME',     'fsf2026');   // nombre de la base de datos
 define('DB_USER',     'sa');

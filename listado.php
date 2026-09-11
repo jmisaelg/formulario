@@ -165,7 +165,7 @@ require_once __DIR__ . '/includes/layout_header.php';
             <i class="fas fa-table me-1"></i>
             Registros del Formulario de Actualización
         </div>
-        <a href="index.php" class="btn btn-primary btn-sm">
+        <a href="formulario001.php" class="btn btn-primary btn-sm">
             <i class="fas fa-plus me-1"></i> Nuevo Registro
         </a>
     </div>

@@ -66,7 +66,11 @@ function cleanTinyint(?string $value): ?int
 function cleanDate(?string $value): ?string
 {
     if ($value === null || trim($value) === '') return null;
-    $d = DateTime::createFromFormat('Y-m-d', trim($value));
+    $v = trim($value);
+    // Intentar varios formatos comunes: d/m/Y (DD/MM/YYYY) y Y-m-d (ISO)
+    $d = DateTime::createFromFormat('d/m/Y', $v);
+    if ($d) return $d->format('Y-m-d');
+    $d = DateTime::createFromFormat('Y-m-d', $v);
     return $d ? $d->format('Y-m-d') : null;
 }
 
@@ -78,7 +82,7 @@ function sanitizeFileName(string $value): string
 function isValidImageUpload(array $file, ?string &$error = null): bool
 {
     $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
-    $maxBytes = 5 * 1024 * 1024;
+    $maxBytes = 10 * 1024 * 1024;
 
     if (!isset($file['error'])) {
         $error = 'Archivo inválido.';

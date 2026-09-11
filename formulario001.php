@@ -8,6 +8,8 @@
 
     <!-- Bootstrap 5 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Flatpickr date picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Estilos propios -->
@@ -35,7 +37,10 @@
 
             <!-- HEADER -->
             <div class="form-header">
-                <h1><i class="fa-solid fa-file-lines me-2"></i>Formulario de Actualización de Datos</h1>
+                <img src="logo_fosaffi02.png" alt="logo" width="300" height="50" />
+                <h1>
+                    <i class="fa-solid fa-file-lines me-2"></i>Formulario de Actualización de Datos
+                </h1>
                 <p>Complete todos los datos requeridos en cada pestaña.</p>
             </div>
 
@@ -93,7 +98,10 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="fecha_vencimiento">Vencimiento DUI</label>
-                                <input type="date" class="form-control" id="fecha_vencimiento" name="fecha_vencimiento">
+                                <input type="text" class="form-control" id="fecha_vencimiento" name="fecha_vencimiento"
+                                    placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" maxlength="10">
+                                <div class="invalid-feedback">Ingrese la fecha en formato DD/MM/YYYY (ejemplo: 25/12/2030)</div>
+                                <div class="form-text small">Formato: <strong>DD/MM/YYYY</strong></div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="sol_numero_sig">Ref. Crédito</label>
@@ -310,11 +318,9 @@
                             <div class="row g-3 mb-3">
                                 <div class="col-md-7">
                                     <label class="form-label" for="nombre_negocio">Profesión, ocupación u oficio</label>
-                                    <input type="text" class="form-control" id="nombre_negocio" name="centro_trabajo"
+                                    <input type="text" class="form-control" id="nombre_negocio" name="nombre_negocio"
                                         maxlength="200" required placeholder="Nombre del negocio o actividad">
                                 </div>
-
-
                             </div>
                             <div class="row g-3 mb-3">
                                 <div class="col-md-4">
@@ -522,6 +528,9 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
     <!-- Script del formulario -->
     <script src="assets/js/formulario.js"></script>
     <script>

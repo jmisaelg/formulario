@@ -29,6 +29,31 @@ function irATab(id) {
     if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
 }
 
+/**
+ * Valida que la fecha esté en formato DD/MM/YYYY
+ * @param {string} fecha - Fecha a validar
+ * @returns {boolean}
+ */
+function validarFormatoFecha(fecha) {
+    if (!fecha) return true; // Campo opcional
+    const regex = /^\d{2}\/\d{2}\/\d{4}$/;
+    if (!regex.test(fecha)) return false;
+    
+    const [dia, mes, anio] = fecha.split('/').map(Number);
+    
+    // Validar rango de mes
+    if (mes < 1 || mes > 12) return false;
+    
+    // Validar rango de día según el mes
+    const diasPorMes = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (dia < 1 || dia > diasPorMes[mes - 1]) return false;
+    
+    // Validar año (entre 1900 y 2099)
+    if (anio < 1900 || anio > 2099) return false;
+    
+    return true;
+}
+
 /* ════════════════════════════════════
    CARGA INICIAL: Departamentos,
    Profesiones, Actividades
@@ -134,22 +159,40 @@ function toggleConyuge(val) {
 function toggleEmpleado(val) {
     const secSi = document.getElementById('seccion-empleado-si');
     const secNo = document.getElementById('seccion-empleado-no');
-    if (val === '1') {
-        secSi.style.display = '';
-        secNo.style.display = 'none';
-    } else if (val === '0') {
-        secSi.style.display = 'none';
-        secNo.style.display = '';
-        cargarDepartamentos('depto_negocio');
-    } else {
-        secSi.style.display = 'none';
-        secNo.style.display = 'none';
-    }
+    const mostrarSi = (val === '1');
+    const mostrarNo = (val === '0');
+
+    secSi.style.display = mostrarSi ? '' : 'none';
+    secNo.style.display = mostrarNo ? '' : 'none';
+
+    if (mostrarNo) cargarDepartamentos('depto_negocio');
+
+    // Restaurar/ajustar required y disabled según el estado original de cada campo
+    [secSi, secNo].forEach(sec => {
+        if (!sec) return;
+        const visible = sec.style.display !== 'none';
+        sec.querySelectorAll('input, select, textarea').forEach(el => {
+            // conservar el valor original de "required" almacenado en data-orig-required
+            const orig = el.dataset.origRequired === '1';
+            el.required = visible ? orig : false;
+            el.disabled = !visible;
+            if (!visible) el.classList.remove('is-invalid');
+        });
+    });
 }
 
 function toggleOtroIngreso(val) {
     const sec = document.getElementById('seccion-otro-ingreso');
-    sec.style.display = (val == 1) ? '' : 'none';
+    const fuente = document.getElementById('fuente_ingreso');
+    const mostrar = (val == 1);
+
+    sec.style.display = mostrar ? '' : 'none';
+    if (fuente) fuente.required = mostrar;
+
+    sec.querySelectorAll('input, select, textarea').forEach(el => {
+        el.disabled = !mostrar;
+        if (!mostrar) el.classList.remove('is-invalid');
+    });
 }
 
 function toggleCargoPub(val) {
@@ -194,6 +237,17 @@ function toggleFamiliarCargo(val) {
 
         const needsValidation = el.required || el.type === 'email' || el.pattern;
         if (!needsValidation) return;
+
+        // Validación especial para fecha_vencimiento
+        if (el.id === 'fecha_vencimiento') {
+            if (el.value && !validarFormatoFecha(el.value)) {
+                el.classList.add('is-invalid');
+                ok = false;
+                return;
+            } else {
+                el.classList.remove('is-invalid');
+            }
+        }
 
         if (!el.checkValidity()) {
             el.classList.add('is-invalid');
@@ -240,6 +294,9 @@ async function enviarFormulario() {
     mostrarSpinner(true);
     try {
         const fd  = new FormData(document.getElementById('formulario-principal'));
+        // Asegurar que la fecha está presente exactamente como en el input
+        const fv = document.getElementById('fecha_vencimiento')?.value.trim();
+        if (fv !== undefined) fd.set('fecha_vencimiento', fv);
         const res = await fetch('ajax/guardar.php', { method: 'POST', body: fd });
         const data= await res.json();
 
@@ -273,6 +330,10 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarDepartamentos('depto_residencia');
     cargarDepartamentos('depto_trabajo');
     cargarDepartamentos('depto_negocio');
+
+    // Guardar información original de "required" para campos condicionales
+    document.querySelectorAll('#seccion-empleado-si input, #seccion-empleado-si select, #seccion-empleado-si textarea, #seccion-empleado-no input, #seccion-empleado-no select, #seccion-empleado-no textarea')
+        .forEach(el => el.dataset.origRequired = el.required ? '1' : '0');
 
     /* ── Cascada municipios residencia ── */
     document.getElementById('depto_residencia').addEventListener('change', function () {
@@ -319,6 +380,18 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('change', function () { toggleOtroIngreso(this.value); });
     });
 
+    // Asegurar estado inicial de la sección de otros ingresos
+    const otroIngresoSeleccionado = document.querySelector('[name="otro_ingreso"]:checked');
+    if (otroIngresoSeleccionado) {
+        toggleOtroIngreso(otroIngresoSeleccionado.value);
+    }
+
+    // Asegurar estado inicial de la sección empleado/no empleado
+    const empleadoSeleccionado = document.querySelector('[name="empleado"]:checked');
+    if (empleadoSeleccionado) {
+        toggleEmpleado(empleadoSeleccionado.value);
+    }
+
     /* ── Cargo público ── */
     document.querySelectorAll('[name="cargo_publico"]').forEach(el => {
         el.addEventListener('change', function () { toggleCargoPub(this.value); });
@@ -348,6 +421,27 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.form-control, .form-select').forEach(el => {
         el.addEventListener('input', function () { this.classList.remove('is-invalid'); });
     });
+
+    /* ── Validación en tiempo real para fecha_vencimiento ── */
+    const inputFecha = document.getElementById('fecha_vencimiento');
+    if (inputFecha) {
+        if (window.flatpickr) {
+            flatpickr(inputFecha, {
+                dateFormat: 'd/m/Y',
+                locale: 'es',
+                allowInput: true,
+                onChange: () => inputFecha.classList.remove('is-invalid'),
+            });
+        }
+        inputFecha.addEventListener('blur', function () {
+            if (this.value && !validarFormatoFecha(this.value)) {
+                this.classList.add('is-invalid');
+                mostrarToast('error', 'Formato de fecha inválido. Use DD/MM/YYYY');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    }
 
     /* ── Highlight tab activo cuando cambia ── */
     document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {

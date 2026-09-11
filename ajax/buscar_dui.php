@@ -26,7 +26,7 @@ try {
     $sql  = "SELECT TOP 1 c.sol_numero_sig
              FROM crd_cartera c
              LEFT JOIN sol_expediente e
-                    ON e.sol_anio_expediente = c.sol_anio_solicitud
+                    ON e.sol_anio_expediente = c.sol_anio_expediente
                    AND e.sol_num_expediente  = c.sol_num_expediente
              WHERE e.sol_numero_duip = :dui";
     $stmt = $pdo->prepare($sql);

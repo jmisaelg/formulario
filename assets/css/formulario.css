@@ -40,6 +40,13 @@ body {
     border-radius: var(--radius) var(--radius) 0 0;
     position: relative;
     overflow: hidden;
+    text-align: center;
+}
+.form-header img {
+    display: block;
+    margin: 0 auto 1rem;
+    max-width: 100%;
+    height: auto;
 }
 .form-header::before {
     content: '';

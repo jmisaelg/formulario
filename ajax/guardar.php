@@ -35,13 +35,14 @@ $direccion        = clean($_POST['direccion']         ?? '', 250);
 $coddistrito      = clean($_POST['coddistrito'] ?? '', 6) ?: null;
 $celular          = clean($_POST['celular']           ?? '', 12);
 $correo           = clean($_POST['correo']            ?? '', 50);
+$sol_numero_sig   = clean($_POST['sol_numero_sig']    ?? '', 50);
 $estado_familiar  = cleanTinyint($_POST['estado_familiar'] ?? '');
 $conyugue         = clean($_POST['conyugue']          ?? '', 100);
 $telconyugue      = clean($_POST['telconyugue']       ?? '', 12);
 $ocupacion        = clean($_POST['ocupacion']         ?? '', 10);
 
 $empleado         = cleanTinyint($_POST['empleado']   ?? '');
-$centro_trabajo   = clean($_POST['centro_trabajo']    ?? '', 200);
+$centro_trabajo   = clean($_POST['centro_trabajo']    ?? ($_POST['nombre_negocio'] ?? ''), 200);
 $cargo            = clean($_POST['cargo']             ?? '', 60);
 $dirtrabajo       = clean($_POST['dirtrabajo']        ?? '', 250);
 // gral_codigo_municipio es varchar(6) alfanumérico — NO castear a int
@@ -143,7 +144,7 @@ $sql = "INSERT INTO [dbo].[formulario] (
     dui, fecha_vencimiento, nombre, apellido, direccion, coddistrito,
     celular, correo, estado_familiar, conyugue, telconyugue, ocupacion,
     empleado, centro_trabajo, cargo, dirtrabajo, coddistrito2, tel_trabajo,
-    salario, act_economica, otro_ingreso, valor_ingreso, fuente,
+    salario, act_economica, otro_ingreso, valor_ingreso, fuente, sol_numero_sig,
     ref_familiar, tel_reffamiliar, ref_personal, tel_refpersonal,
     cargo_publico, nom_cargo, periodo,
     familar_en_cargopublico, nom_cargo2, periodo2
@@ -151,7 +152,7 @@ $sql = "INSERT INTO [dbo].[formulario] (
     :dui, :fecha_vencimiento, :nombre, :apellido, :direccion, :coddistrito,
     :celular, :correo, :estado_familiar, :conyugue, :telconyugue, :ocupacion,
     :empleado, :centro_trabajo, :cargo, :dirtrabajo, :coddistrito2, :tel_trabajo,
-    :salario, :act_economica, :otro_ingreso, :valor_ingreso, :fuente,
+    :salario, :act_economica, :otro_ingreso, :valor_ingreso, :fuente, :sol_numero_sig,
     :ref_familiar, :tel_reffamiliar, :ref_personal, :tel_refpersonal,
     :cargo_publico, :nom_cargo, :periodo,
     :familar_en_cargopublico, :nom_cargo2, :periodo2
@@ -186,6 +187,7 @@ try {
         ':otro_ingreso'          => $otro_ingreso,
         ':valor_ingreso'         => $valor_ingreso,
         ':fuente'                => $fuente,
+        ':sol_numero_sig'        => $sol_numero_sig,
         ':ref_familiar'          => $ref_familiar,
         ':tel_reffamiliar'       => $tel_reffamiliar,
         ':ref_personal'          => $ref_personal,
