@@ -152,8 +152,10 @@ async function buscarDUI() {
 function toggleConyuge(val) {
     const sec = document.getElementById('seccion-conyuge');
     const req = sec.querySelectorAll('[data-req-casado]');
-    sec.style.display = (val == 2) ? '' : 'none';
-    req.forEach(el => el.required = (val == 2));
+    const mostrar = [2, 3].includes(+val); // +val fuerza a número
+    
+    sec.style.display = mostrar ? '' : 'none';
+    req.forEach(el => el.required = mostrar);
 }
 
 function toggleEmpleado(val) {

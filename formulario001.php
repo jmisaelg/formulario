@@ -379,7 +379,7 @@
 
                                 <div class="col-md-7">
                                     <label class="form-label" for="fuente_ingreso">Fuente del Ingreso<span class="text-danger">*</span></label>
-                                    <select class="form-select" id="fuente_ingreso" name="fuente_ingreso" required>
+                                    <select class="form-select" id="fuente_ingreso" name="fuente" required>
                                         <option value="">-- Seleccione --</option>
                                         <option value="1">Pensión</option>
                                         <option value="2">Remesas</option>
